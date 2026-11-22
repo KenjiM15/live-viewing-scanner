@@ -66,7 +66,7 @@ document.getElementById('q').oninput = e => {
     if (q.length < 2) { l.innerHTML = ''; return; }
     try {
       const d = await call({action: 'search', q: q});
-      l.innerHTML = (d.results || []).map(r => '<div class="row"><span>' + esc(r.name) + ' → ' + esc(r.student)
+      l.innerHTML = (d.results || []).map(r => '<div class="row"><span>' + esc(r.name) + ' → ' + esc(r.student) + ' (' + esc(String(r.id).slice(-4)) + ')'
         + '</span>' + (r.done ? '<button data-id="' + esc(r.id) + '">View</button>' : '<button data-id="' + esc(r.id) + '">Check in</button>') + '</div>').join('');
     } catch (err) {}
   }, 400);
