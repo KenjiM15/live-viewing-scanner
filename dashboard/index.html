@@ -115,6 +115,7 @@ main{max-width:1500px;margin:0 auto;padding:6px var(--g) 48px}
 
 /* bars */
 .bars{display:grid;gap:11px}
+#secBars{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));column-gap:clamp(20px,4vw,56px)}
 .row{display:grid;grid-template-columns:minmax(80px,28%) 1fr auto;gap:12px;align-items:center;font-size:.95rem}
 .row .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .track{height:12px;border-radius:99px;background:rgba(244,239,228,.09);overflow:hidden}
@@ -166,7 +167,8 @@ html.tv main{flex:1;min-height:0;padding-top:0;padding-bottom:1.4vw;display:flex
 html.tv .scene.on{flex:1}
 html.tv .scene.s1.on{grid-template-rows:auto 1fr}
 html.tv .scene.s2.on{grid-template-rows:1fr}
-html.tv .scene.s3.on{grid-template-rows:1fr auto}
+html.tv .scene.s3.on{grid-template-rows:1fr}
+html.tv #missingCard{display:none}
 html.tv .card{display:flex;flex-direction:column}
 html.tv .chart{flex:1;display:flex;align-items:center}
 html.tv .chart svg{height:auto}
@@ -176,6 +178,58 @@ html.tv .dots{display:flex}
 .dots i{width:10px;height:10px;border-radius:50%;background:rgba(244,239,228,.2);transition:background-color .3s,transform .3s}
 .dots i.on{background:var(--gold);transform:scale(1.3)}
 
+
+/* names list */
+#missLock form,.missbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#missLock input,.missbar input{flex:1;min-width:180px;max-width:360px;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:400 1rem var(--text)}
+.missbar{margin-bottom:14px;justify-content:space-between}.missbar input{flex:0 1 360px}
+.miss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px 28px;max-height:520px;overflow:auto}
+.miss h3{font:500 1rem var(--text);display:flex;justify-content:space-between;gap:8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.miss h3 span{color:var(--muted);font-weight:400}
+.miss ul{display:grid;gap:4px}
+.miss li{font-size:.95rem}.miss li small{color:var(--muted)}
+
+/* celebrations */
+#confetti{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none}
+.toast{position:fixed;left:50%;top:18px;z-index:61;transform:translate(-50%,-140%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:14px 28px;border-radius:16px;background:linear-gradient(135deg,#0e4742,#073330);border:1px solid var(--gold);box-shadow:0 10px 40px rgba(0,0,0,.45);text-align:center;max-width:calc(100vw - 24px);transition:transform .7s var(--ease)}
+.toast.on{transform:translate(-50%,0)}
+.toast b{font:600 clamp(1.2rem,2.6vw,1.8rem)/1.15 var(--display);color:var(--gold2)}
+.toast span{color:var(--muted)}
+html.tv .toast{top:2vw;padding:1.2rem 3rem}
+
+/* the PDF summary (shown only when printing) */
+#report{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  html,body{background:#fff!important;color:#14201e;font-size:10.5pt}
+  body::before{content:none!important}
+  #app,#gate,#toast,#confetti{display:none!important}
+  #report{display:block;font:400 10.5pt/1.45 var(--text)}
+  #report h1{font:600 24pt/1.1 var(--display);margin:0;color:#0a3a36}
+  #report h2{font:600 14pt/1.2 var(--display);margin:16pt 0 6pt;color:#0a3a36;break-after:avoid}
+  #report .r-head p{margin:2pt 0;color:#555}
+  #report .r-gen{font-size:9pt}
+  #report .r-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8pt;margin:6pt 0 8pt}
+  #report .r-kpis div{padding:8pt;border:1px solid #cfd8d4;border-radius:6pt}
+  #report .r-kpis b{display:block;font:600 18pt/1.1 var(--display);color:#0a3a36}
+  #report .r-kpis span{font-size:8.5pt;color:#555}
+  #report .chart{margin:4pt 0}
+  #report .chart text{fill:#555!important}
+  #report .chart .grid{stroke:#e2e6e4}
+  #report .chart .now{stroke:#999}
+  #report [stroke="#d4b06a"]{stroke:#b08a3a}#report [fill="#d4b06a"]{fill:#b08a3a}
+  #report [stroke="#f09bc0"]{stroke:#d1568a}#report [fill="#f09bc0"]{fill:#d1568a}
+  #report .r-legend{font-size:9pt;color:#555;margin:2pt 0 0}
+  #report .r-legend i{display:inline-block;width:14pt;height:3pt;margin:0 4pt 2pt 8pt;vertical-align:middle}
+  #report table{width:100%;border-collapse:collapse;margin:6pt 0;font-size:9.5pt}
+  #report th,#report td{padding:4pt 6pt;border-bottom:1px solid #dde3e0;text-align:left}
+  #report th{font-weight:500;color:#555;border-bottom:1px solid #9aa9a4}
+  #report td:nth-child(n+2),#report th:nth-child(n+2){text-align:right}
+  #report .r-kpis,#report tr,#report .r-names{break-inside:avoid}
+  #report .r-prob,#report .r-note{font-size:9.5pt;color:#444;margin:4pt 0}
+  #report .r-names{font-size:9pt;margin:2pt 0 0;color:#222}
+  #report .r-names b{font-weight:500}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -198,6 +252,7 @@ html.tv .dots{display:flex}
       <span class="chip" id="state" data-s="before"><i class="dot"></i><span id="stateText">Connecting…</span></span>
       <span class="chip num" id="clock">–</span>
       <span class="chip num" id="updated">–</span>
+      <button class="ghost only-web" id="pdfBtn" type="button">Summary (PDF)</button>
       <button class="ghost" id="tvBtn" type="button">TV mode</button>
       <button class="ghost only-web" id="outBtn" type="button">Sign out</button>
     </div>
@@ -240,14 +295,10 @@ html.tv .dots{display:flex}
     </section>
 
     <section class="scene s2" aria-label="Turnout">
-      <article class="card c7">
+      <article class="card c12">
         <header><h2>Turnout by section</h2><div class="seg" id="secTabs"><button class="on" data-k="prom" type="button">Prom entrance</button><button data-k="live" type="button">Live viewing</button></div></header>
         <p class="sub" id="secNote">Lowest turnout first, so you can see who is still missing.</p>
         <ul class="bars" id="secBars"></ul>
-      </article>
-      <article class="card c5">
-        <header><h2>Students and promdates</h2></header>
-        <div id="mix"></div>
       </article>
     </section>
 
@@ -260,13 +311,26 @@ html.tv .dots{display:flex}
         <header><h2>Latest scans</h2></header>
         <ul class="feed" id="feed"></ul>
       </article>
-      <article class="card c12">
-        <header><h2>Ticket readiness</h2><span class="pill" id="readyNote">Tickets made, images saved and sent out</span></header>
-        <div class="two" id="ready"></div>
+      <article class="card c12" id="missingCard">
+        <header><h2 id="missTitle">Not yet checked in</h2>
+          <div class="seg" id="missTabs"><button class="on" data-k="prom" type="button">Prom entrance</button><button data-k="live" type="button">Live viewing</button></div></header>
+        <p class="sub" id="missNote"></p>
+        <div id="missLock">
+          <form id="missForm" autocomplete="off"><input id="missPin" type="password" placeholder="Organizers' PIN" aria-label="Organizers' PIN for names"><button class="btn" type="submit">Show names</button></form>
+          <p class="err" id="missErr" role="alert"></p>
+        </div>
+        <div id="missOpen" hidden>
+          <div class="missbar"><input id="missQ" type="search" placeholder="Find a name" aria-label="Find a name"><button class="ghost" id="missHide" type="button">Hide names</button></div>
+          <div id="missList" class="miss"></div>
+        </div>
       </article>
     </section>
   </main>
 </div>
+
+<div id="report" aria-hidden="true"></div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast" id="toast" role="status" aria-live="polite"><b id="toastT"></b><span id="toastS"></span></div>
 
 <script>
 (function(){
@@ -289,21 +353,27 @@ html.tv .dots{display:flex}
   function demoInit(){
     var r=rng(7), now=Date.now(), secs=['Rizal','Bonifacio','Mabini','Luna','Aguinaldo','Del Pilar','Jacinto','Silang'];
     var names=['Maria','Juan','Ana','Leo','Bea','Carlo','Mika','Paolo','Jessa','Miguel','Trixie','Rafa','Dani','Kyle','Nica','Zed'];
+    var lasts=['Santos','Reyes','Cruz','Garcia','Lim','Tan','Bautista','Mendoza','Ramos','Flores'];
     function gauss(){return (r()+r()+r()+r()-2)*1.7}
-    function mk(total,promShare,arrived,peak,sd){var p=[];for(var i=0;i<total;i++){var pd=r()<promShare;p.push({n:names[Math.floor(r()*names.length)],s:pd?'':secs[Math.floor(r()*secs.length)],t:i<arrived?Math.round(now-peak*60000+gauss()*sd*60000):0})}return p}
-    demo={prom:{label:'Prom entrance',people:mk(300,.12,236,38,24),dup:7,inv:3,man:5,unc:2,ready:[300,300,288]},live:{label:'Live viewing',people:mk(420,.1,171,24,30),dup:4,inv:1,man:9,unc:3,ready:[420,420,402]}};
+    function mk(total,promShare,arrived,peak,sd){var p=[];for(var i=0;i<total;i++){var pd=r()<promShare;p.push({n:names[Math.floor(r()*names.length)],l:lasts[Math.floor(r()*lasts.length)],s:pd?'':secs[Math.floor(r()*secs.length)],t:i<arrived?Math.round(now-peak*60000+gauss()*sd*60000):0})}return p}
+    demo={prom:{label:'Prom entrance',people:mk(300,.12,236,38,24),dup:7,inv:3,man:5,unc:2},live:{label:'Live viewing',people:mk(420,.1,171,24,30),dup:4,inv:1,man:9,unc:3}};
   }
   function build(k,now){
-    var d=demo[k],P=d.people,sec={},mix={students:{total:0,checked:0},promdates:{total:0,checked:0}},b={},checked=0,first=0,last=0,pace=0;
-    P.forEach(function(x){var m=x.s?mix.students:mix.promdates;m.total++;if(x.s){sec[x.s]=sec[x.s]||{name:x.s,total:0,checked:0};sec[x.s].total++}
-      if(x.t){checked++;m.checked++;if(x.s)sec[x.s].checked++;var bk=Math.floor(x.t/BUCKET)*BUCKET;b[bk]=(b[bk]||0)+1;if(!first||x.t<first)first=x.t;if(x.t>last)last=x.t;if(x.t>=now-300000)pace++}});
+    var d=demo[k],P=d.people,sec={},b={},checked=0,first=0,last=0,pace=0;
+    P.forEach(function(x){if(x.s){sec[x.s]=sec[x.s]||{name:x.s,total:0,checked:0};sec[x.s].total++}
+      if(x.t){checked++;if(x.s)sec[x.s].checked++;var bk=Math.floor(x.t/BUCKET)*BUCKET;b[bk]=(b[bk]||0)+1;if(!first||x.t<first)first=x.t;if(x.t>last)last=x.t;if(x.t>=now-300000)pace++}});
     var tl=[];if(first){for(var t=Math.floor(first/BUCKET)*BUCKET,e=Math.floor(now/BUCKET)*BUCKET;t<=e;t+=BUCKET)tl.push({t:t,n:b[t]||0})}
     var arr=P.filter(function(x){return x.t}).sort(function(a,c){return c.t-a.t}),feed=arr.slice(0,12).map(function(x){return{t:x.t,kind:'valid',manual:false,who:x.n,section:x.s||'Promdate'}});
     if(d.dup){feed.splice(2,0,{t:now-90000,kind:'duplicate',manual:false,who:'Carlo',section:'Mabini'})}
     var prob=[{t:now-90000,kind:'duplicate',who:'Carlo',section:'Mabini'},{t:now-26*60000,kind:'invalid',who:'Unknown ticket',section:''},{t:now-41*60000,kind:'duplicate',who:'Bea',section:'Promdate'}];
     return{label:d.label,total:P.length,checked:checked,remaining:P.length-checked,pct:checked/P.length,firstScan:first,lastScan:last,pace5:pace,
-      readiness:{generated:d.ready[0],images:d.ready[1],sent:d.ready[2]},timeline:tl,sections:Object.keys(sec).map(function(q){return sec[q]}),mix:mix,
+      timeline:tl,sections:Object.keys(sec).map(function(q){return sec[q]}),
       scans:{valid:checked,duplicate:d.dup,invalid:d.inv,manual:d.man,unchecked:d.unc},feed:feed.slice(0,12),problems:prob}}
+
+  function demoMissing(){if(!demo)demoInit();var out={status:'ok',systems:{}},names=['Maria','Juan','Ana','Leo','Bea','Carlo','Mika','Paolo'],lasts=['Santos','Reyes','Cruz','Garcia','Lim','Tan'];
+    ['prom','live'].forEach(function(k){var by={},c=0;demo[k].people.forEach(function(x,i){if(x.t)return;c++;var sec=x.s||'No section';(by[sec]=by[sec]||[]).push({n:x.n+' '+x.l,w:k==='live'?names[(i*7)%8]+' '+lasts[(i*3)%6]:''})});
+      var keys=Object.keys(by).sort(function(a,b){return(a==='No section')-(b==='No section')||a.localeCompare(b)});
+      out.systems[k]={label:demo[k].label,count:c,groups:keys.map(function(q){return{section:q,names:by[q].sort(function(a,b){return a.n.localeCompare(b.n)})}})}});return out}
   function demoData(){if(!demo)demoInit();var now=Date.now(),r=Math.random;
     ['prom','live'].forEach(function(k){var left=demo[k].people.filter(function(x){return!x.t}),n=Math.min(left.length,k==='prom'?2+Math.floor(r()*4):1+Math.floor(r()*3));for(var i=0;i<n;i++)left[i].t=now-Math.floor(r()*20000)});
     return{status:'ok',now:now,tz:'Asia/Manila',systems:{prom:build('prom',now),live:build('live',now)}}}
@@ -342,8 +412,8 @@ html.tv .dots{display:flex}
 
   /* ---------- arrivals chart ---------- */
   function niceMax(m){var p=Math.pow(10,Math.floor(Math.log10(m))),f=m/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
-  function drawArrivals(){
-    var d=DATA,host=$('#arrivals');if(!d)return;
+  function drawArrivals(host,mode,quiet){
+    var d=DATA;host=host||$('#arrivals');mode=mode||ARR;if(!d)return;
     var S=['prom','live'].map(function(k){return{k:k,s:d.systems[k]}});
     var all=[];S.forEach(function(x){all=all.concat(x.s.timeline)});
     if(!all.length){host.innerHTML='<p class="empty">No check-ins yet. Arrivals will appear here as guests are scanned in.</p>';return}
@@ -352,7 +422,7 @@ html.tv .dots{display:flex}
     var X=function(t){return P.l+(t-t0)/(t1-t0)*pw};
     var series=S.map(function(o){var m={};o.s.timeline.forEach(function(b){m[b.t]=b.n});var acc=0,pts=[];for(var i=0;i<n;i++){var t=t0+i*BUCKET,c=m[t]||0;acc+=c;pts.push({t:t,c:c,acc:acc,pct:o.s.total?acc/o.s.total:0})}return{k:o.k,label:o.s.label,total:o.s.total,pts:pts}});
     var max,ticks;
-    if(ARR==='cum'){max=1;ticks=[0,.25,.5,.75,1].map(function(v){return{v:v,l:Math.round(v*100)+'%'}})}
+    if(mode==='cum'){max=1;ticks=[0,.25,.5,.75,1].map(function(v){return{v:v,l:Math.round(v*100)+'%'}})}
     else{var mm=Math.max.apply(0,[1].concat(series.map(function(s){return Math.max.apply(0,s.pts.map(function(p){return p.c}))})));max=niceMax(mm);ticks=[0,.25,.5,.75,1].map(function(f){return{v:max*f/max,l:String(Math.round(max*f))}})}
     var Y=function(v){return P.t+ph*(1-v)};
     var h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Arrivals over time">';
@@ -361,8 +431,8 @@ html.tv .dots{display:flex}
     for(var i=0;i<n;i+=step){h+='<text x="'+X(t0+i*BUCKET)+'" y="'+(H-8)+'" text-anchor="'+(i===0?'start':'middle')+'">'+fmt(t0+i*BUCKET)+'</text>'}
     var nowX=X(Math.min(t1,Math.max(t0,d.now+SKEW)));
     if(!DEMO||true)h+='<line class="now" x1="'+nowX+'" x2="'+nowX+'" y1="'+P.t+'" y2="'+(H-P.b)+'"/>';
-    var drawn=host.dataset.drawn==='1';
-    if(ARR==='cum'){
+    var drawn=quiet||host.dataset.drawn==='1';
+    if(mode==='cum'){
       series.forEach(function(s,idx){var d1='M'+X(t0)+' '+Y(0),len=0,px=X(t0),py=Y(0);
         s.pts.forEach(function(p){var x=X(p.t+BUCKET),y=Y(Math.min(1,p.pct));d1+=' L'+x+' '+y;len+=Math.hypot(x-px,y-py);px=x;py=y});
         var area=d1+' L'+px+' '+Y(0)+' Z';
@@ -376,11 +446,12 @@ html.tv .dots{display:flex}
     }
     h+='<line id="guide" stroke="#f4efe4" stroke-opacity="0" y1="'+P.t+'" y2="'+(H-P.b)+'" x1="-9" x2="-9"/><rect id="hit" x="'+P.l+'" y="'+P.t+'" width="'+pw+'" height="'+ph+'" fill="transparent"/></svg><div class="tip" id="tip"></div>';
     host.innerHTML=h;host.dataset.drawn='1';
+    if(quiet)return;
     var svg=$('svg',host),tip=$('#tip',host),guide=$('#guide',host);
     function move(e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,i=Math.max(0,Math.min(n-1,Math.floor((x-P.l)/pw*n)));
-      var gx=ARR==='cum'?X(series[0].pts[i].t+BUCKET):P.l+(i+.5)*pw/n;guide.setAttribute('x1',gx);guide.setAttribute('x2',gx);guide.setAttribute('stroke-opacity','.35');
+      var gx=mode==='cum'?X(series[0].pts[i].t+BUCKET):P.l+(i+.5)*pw/n;guide.setAttribute('x1',gx);guide.setAttribute('x2',gx);guide.setAttribute('stroke-opacity','.35');
       var tt=series[0].pts[i].t;
-      tip.innerHTML='<b>'+fmt(tt)+' – '+fmt(tt+BUCKET)+'</b>'+series.map(function(s){var p=s.pts[i];return'<span><i style="background:'+COL[s.k]+'"></i>'+s.label+': '+(ARR==='cum'?p.acc+' in ('+Math.round(p.pct*100)+'%)':p.c+' arrived')+'</span>'}).join('');
+      tip.innerHTML='<b>'+fmt(tt)+' – '+fmt(tt+BUCKET)+'</b>'+series.map(function(s){var p=s.pts[i];return'<span><i style="background:'+COL[s.k]+'"></i>'+s.label+': '+(mode==='cum'?p.acc+' in ('+Math.round(p.pct*100)+'%)':p.c+' arrived')+'</span>'}).join('');
       var hr=host.getBoundingClientRect(),left=Math.min(hr.width-tip.offsetWidth-4,Math.max(4,e.clientX-hr.left+14));
       tip.style.left=left+'px';tip.style.top=Math.max(0,e.clientY-hr.top-70)+'px';tip.classList.add('on')}
     $('#hit',host).addEventListener('pointermove',move);$('#hit',host).addEventListener('pointerdown',move);
@@ -409,11 +480,6 @@ html.tv .dots{display:flex}
     requestAnimationFrame(function(){requestAnimationFrame(function(){$$('.track i',ul).forEach(function(b){b.style.width=b.dataset.w+'%'})})});
   }
   $('#secTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;SEC=b.dataset.k;$$('#secTabs button').forEach(function(x){x.classList.toggle('on',x===b)});$('#secBars').innerHTML='';FIRST=true;renderSections();FIRST=false});
-  function mixRow(l,m,pearl){var p=m.total?m.checked/m.total:0;return'<div class="row"><span class="name">'+l+'</span><span class="track"><i class="'+(pearl?'rose':'')+'" data-w="'+p*100+'" style="width:'+(FIRST?0:p*100)+'%"></i></span><span class="val"><b>'+m.checked+'</b> / '+m.total+'</span></div>'}
-  function renderMix(){var d=DATA,p=d.systems.prom.mix,l=d.systems.live.mix;
-    $('#mix').innerHTML='<p class="sub">Prom entrance</p><div class="bars">'+mixRow('Students',p.students)+mixRow('Promdates',p.promdates)+'</div><p class="sub">Live viewing (who the viewers are watching)</p><div class="bars">'+mixRow('Students',l.students,1)+mixRow('Promdates',l.promdates,1)+'</div>';
-    if(FIRST)requestAnimationFrame(function(){requestAnimationFrame(function(){$$('#mix .track i').forEach(function(b){b.style.width=b.dataset.w+'%'})})})}
-
   /* ---------- attention, feed, readiness ---------- */
   var KIND={valid:'Checked in',duplicate:'Already scanned',invalid:'Invalid QR',unchecked:'Unchecked'};
   function renderAttn(){var d=DATA,h='';
@@ -429,21 +495,91 @@ html.tv .dots{display:flex}
   function renderFeed(){var d=DATA,all=[];['prom','live'].forEach(function(k){d.systems[k].feed.forEach(function(x){all.push({k:k,x:x})})});all.sort(function(a,b){return b.x.t-a.x.t});all=all.slice(0,12);
     var ul=$('#feed');if(!all.length){ul.innerHTML='<li class="none">No scans yet.</li>';return}
     ul.innerHTML=all.map(function(o){var id=o.k+o.x.t+o.x.kind+o.x.who,nw=!FIRST&&!seen[id];seen[id]=1;return itemHtml(o.k,o.x,nw)}).join('')}
-  function rdRow(l,v,t,pearl){var p=t?v/t:0;return'<div class="row"><span class="name">'+l+'</span><span class="track"><i class="'+(pearl?'rose':'')+(p>=1?' high':'')+'" data-w="'+p*100+'" style="width:'+(FIRST?0:p*100)+'%"></i></span><span class="val"><b>'+v+'</b> / '+t+'</span></div>'}
-  function renderReady(){var d=DATA;$('#ready').innerHTML=['prom','live'].map(function(k){var s=d.systems[k],r=s.readiness,t=Math.max(s.total,r.generated);
-      return'<div><p class="sub">'+s.label+'</p><div class="bars">'+rdRow('Tickets made',r.generated,t,k==='live')+rdRow('Images saved',r.images,t,k==='live')+rdRow('Sent to guests',r.sent,t,k==='live')+'</div></div>'}).join('');
-    if(FIRST)requestAnimationFrame(function(){requestAnimationFrame(function(){$$('#ready .track i').forEach(function(b){b.style.width=b.dataset.w+'%'})})})}
-
   /* ---------- main update ---------- */
   var lastGood=0;
   function onData(d){
     DATA=d;SKEW=Date.now()-d.now;lastGood=Date.now();showApp();
     var m=modeOf(d);setState(m==='live'?'live':m==='after'?'after':'before',m==='live'?'Live':m==='after'?'Event finished':'Before the event');
     renderSys('prom',d.systems.prom,d.now,m);renderSys('live',d.systems.live,d.now,m);
-    drawArrivals();renderSections();renderMix();renderAttn();renderFeed();renderReady();FIRST=false}
+    drawArrivals();renderSections();renderAttn();renderFeed();FIRST=false;celebrationCheck(d);renderMissingNote();if(namesPin||DEMO&&namesPin)fetchMissing()}
   setInterval(function(){$('#clock').textContent=fmt(Date.now());var s=Math.round((Date.now()-lastGood)/1000);
     $('#updated').textContent=lastGood?(s<2?'Updated just now':'Updated '+s+'s ago'):'–';
     if(lastGood&&s>60&&!DEMO)setState('off','No recent data')},1000);
+
+
+  /* ---------- names: not yet checked in / no-shows ---------- */
+  var namesPin='',MISS=null,MTAB='prom',MQ='';
+  try{namesPin=sessionStorage.getItem('promNamesPin')||''}catch(e){}
+  function renderMissingNote(){
+    if(!DATA)return;var m=modeOf(DATA),s=DATA.systems[MTAB],after=m==='after';
+    $('#missTitle').textContent=after?'No-shows':'Not yet checked in';
+    $('#missNote').textContent=s.remaining+' of '+s.total+(after?' did not check in.':' have not been scanned in yet.')+(MISS?'':' Names are hidden until you enter the organizers\' PIN.');
+  }
+  function fetchMissing(){
+    if(DEMO){if(!namesPin)return;MISS=demoMissing();renderMissing();return}
+    if(!namesPin)return;
+    fetch(API+'?action=missing&npin='+encodeURIComponent(namesPin)+(needPin?'&pin='+encodeURIComponent(pin):'')).then(function(r){return r.json()}).then(function(d){
+      if(d.status==='denied'){lock('That PIN is not right.');return}
+      if(d.status==='ok'){MISS=d;renderMissing()}}).catch(function(){});
+  }
+  function lock(msg){namesPin='';MISS=null;try{sessionStorage.removeItem('promNamesPin')}catch(e){}$('#missLock').hidden=false;$('#missOpen').hidden=true;$('#missErr').textContent=msg||'';renderMissingNote()}
+  function renderMissing(){
+    if(!MISS)return;$('#missLock').hidden=true;$('#missOpen').hidden=false;renderMissingNote();
+    var g=MISS.systems[MTAB].groups,q=MQ.trim().toLowerCase(),h='',shown=0;
+    g.forEach(function(x){var list=x.names.filter(function(n){return!q||(n.n+' '+n.w).toLowerCase().indexOf(q)>=0});if(!list.length)return;shown+=list.length;
+      h+='<div><h3>'+esc(x.section)+' <span>'+list.length+'</span></h3><ul>'+list.map(function(n){return'<li>'+esc(n.n)+(n.w?' <small>watching '+esc(n.w)+'</small>':'')+'</li>'}).join('')+'</ul></div>'});
+    $('#missList').innerHTML=h||'<p class="none">'+(q?'No one matches that search.':'Everyone is checked in.')+'</p>';
+  }
+  $('#missForm').addEventListener('submit',function(e){e.preventDefault();namesPin=$('#missPin').value.trim();$('#missPin').value='';$('#missErr').textContent='';try{sessionStorage.setItem('promNamesPin',namesPin)}catch(x){}fetchMissing()});
+  $('#missHide').addEventListener('click',function(){lock('')});
+  $('#missQ').addEventListener('input',function(e){MQ=e.target.value;renderMissing()});
+  $('#missTabs').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;MTAB=b.dataset.k;$$('#missTabs button').forEach(function(x){x.classList.toggle('on',x===b)});renderMissing();renderMissingNote()});
+
+  /* ---------- celebrations ---------- */
+  var reached=null,queue=[],showing=false,conf=[],cRun=false;
+  function celebrationCheck(d){
+    var found=[];
+    ['prom','live'].forEach(function(k){var s=d.systems[k];if(!s.total)return;
+      [50,75,90].forEach(function(m){if(s.pct*100>=m)found.push({key:k+':'+m,w:1,t:s.label+' is '+m+'% in',s:s.checked+' of '+s.total+' checked in'})});
+      if(s.checked===s.total)found.push({key:k+':100',w:4,t:'Everyone has arrived!',s:s.label+': all '+s.total+' checked in'});
+      s.sections.forEach(function(x){if(x.total&&x.checked===x.total)found.push({key:k+':sec:'+x.name,w:3,t:x.name+' is fully in!',s:s.label+': '+x.total+' of '+x.total+' checked in'})})});
+    if(reached===null){reached={};found.forEach(function(o){reached[o.key]=1});return}      // loading mid-event never replays old moments
+    var fresh=found.filter(function(o){return!reached[o.key]});found.forEach(function(o){reached[o.key]=1});
+    fresh.sort(function(a,b){return b.w-a.w});fresh.slice(0,3).forEach(function(o){queue.push(o)});next();
+  }
+  function next(){if(showing||!queue.length)return;showing=true;var o=queue.shift();celebrate(o.t,o.s);setTimeout(function(){showing=false;next()},4600)}
+  function celebrate(t,sub){
+    $('#toastT').textContent=t;$('#toastS').textContent=sub||'';var el=$('#toast');el.classList.add('on');setTimeout(function(){el.classList.remove('on')},4000);
+    if(reduce)return;var c=$('#confetti'),x=c.getContext('2d'),dpr=Math.min(2,window.devicePixelRatio||1);c.width=innerWidth*dpr;c.height=innerHeight*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+    var cols=['#d4b06a','#ead7a8','#f09bc0','#5fcf9a','#f1ece1','#ef6a63'];
+    for(var i=0;i<120;i++){var left=i%2;conf.push({x:innerWidth*(.5+(Math.random()-.5)*.5),y:-10-Math.random()*80,vx:(Math.random()-.5)*6,vy:2+Math.random()*4,w:6+Math.random()*7,h:4+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.35,c:cols[i%cols.length],life:150+Math.random()*90})}
+    if(!cRun){cRun=true;(function f(){x.clearRect(0,0,innerWidth,innerHeight);conf=conf.filter(function(p){return p.life>0&&p.y<innerHeight+20});
+      conf.forEach(function(p){p.life--;p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.vx*=.995;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.globalAlpha=Math.min(1,p.life/40);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()});
+      if(conf.length)requestAnimationFrame(f);else{cRun=false;x.clearRect(0,0,innerWidth,innerHeight)}})()}
+  }
+  if(DEMO)window.__celebrate=function(){celebrate('Luna is fully in!','Prom entrance: 34 of 34 checked in')};
+
+  /* ---------- PDF summary (uses the browser's Save as PDF) ---------- */
+  function longDate(ms){return new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date(ms))}
+  function peakOf(s){return s.timeline.reduce(function(a,p){return !a||p.n>a.n?p:a},null)}
+  function buildReport(withNames){
+    var d=DATA,h='<header class="r-head"><h1>Event summary</h1><p>Icon of Opulence · Grade 9 Batch 2027</p><p class="r-gen">Generated '+longDate(Date.now())+', '+fmt(Date.now())+' (Philippine time)</p></header>';
+    h+='<h2>Arrivals through the night</h2><div class="chart" id="repChart"></div><p class="r-legend"><i style="background:#b08a3a"></i>Prom entrance<i style="background:#d1568a"></i>Live viewing (dashed). Share of expected guests checked in over time.</p>';
+    ['prom','live'].forEach(function(k){var s=d.systems[k],pk=peakOf(s),pct=s.total?Math.round(s.checked/s.total*100):0;
+      h+='<section class="r-sys"><h2>'+s.label+'</h2><div class="r-kpis"><div><b>'+s.checked+'</b><span>checked in, of '+s.total+' ('+pct+'%)</span></div><div><b>'+s.remaining+'</b><span>did not check in</span></div><div><b>'+(s.firstScan?fmt(s.firstScan):'–')+'</b><span>first scan</span></div><div><b>'+(s.lastScan?fmt(s.lastScan):'–')+'</b><span>last scan</span></div></div>';
+      h+='<p class="r-note">'+(pk&&pk.n?'Busiest 15 minutes: '+fmt(pk.t)+' to '+fmt(pk.t+BUCKET)+' ('+pk.n+' arrivals).':'No arrivals recorded.')+'</p>';
+      if(s.sections.length){var rows=s.sections.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).map(function(x){return'<tr><td>'+esc(x.name)+'</td><td>'+x.checked+'</td><td>'+x.total+'</td><td>'+(x.total-x.checked)+'</td><td>'+(x.total?Math.round(x.checked/x.total*100):0)+'%</td></tr>'}).join('');
+        h+='<table><thead><tr><th>Section</th><th>Checked in</th><th>Total</th><th>Not checked in</th><th>Turnout</th></tr></thead><tbody>'+rows+'</tbody></table>'}
+      var c=s.scans;h+='<p class="r-prob">Scan results: '+c.valid+' valid, '+c.duplicate+' duplicate scans, '+c.invalid+' invalid QR codes, '+c.manual+' manual check-ins, '+c.unchecked+' unchecked.</p>';
+      if(withNames&&MISS&&MISS.systems[k]){var g=MISS.systems[k].groups;if(g.length)h+='<h2 style="font-size:11.5pt">Guests who did not check in</h2>'+g.map(function(x){return'<p class="r-names"><b>'+esc(x.section)+' ('+x.names.length+'):</b> '+x.names.map(function(n){return esc(n.n)+(n.w?' (watching '+esc(n.w)+')':'')}).join(', ')+'</p>'}).join('')}
+      h+='</section>'});
+    $('#report').innerHTML=h;drawArrivals($('#repChart'),'cum',true);
+  }
+  $('#pdfBtn').addEventListener('click',function(){
+    if(!DATA)return;var names=false;if(MISS)names=confirm('Include the names of guests who did not check in? Press Cancel to leave names out.');
+    buildReport(names);var t=document.title;document.title='Prom summary '+new Date().toISOString().slice(0,10);
+    window.onafterprint=function(){document.title=t;$('#report').innerHTML=''};setTimeout(function(){window.print()},150);
+  });
 
   /* ---------- TV mode ---------- */
   var scenes=$$('.scene'),sceneIdx=0,tvTimer=null,dots=$('#dots');
