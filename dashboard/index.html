@@ -155,6 +155,10 @@ main{max-width:1500px;margin:0 auto;padding:6px var(--g) 48px}
 .sec{display:inline-block;padding:0 8px;border-radius:6px;font-weight:500;font-size:.85em;line-height:1.55}
 .sec.none{background:rgba(244,239,228,.08);color:var(--muted);padding:0 8px}
 
+#feedCard{display:flex;flex-direction:column}
+#feedCard .feed{flex:1 1 0;height:0;min-height:0;max-height:none;overflow:hidden;align-content:start}
+@media(max-width:900px){#feedCard .feed{flex:none;height:auto;overflow:visible}}
+
 /* two-up inside a card */
 .two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,3vw,36px)}
 @media(max-width:700px){.two{grid-template-columns:1fr}}
@@ -165,7 +169,6 @@ html.tv .scene{display:none;margin:0}
 html.tv .scene.on{display:grid;animation:fadein .9s var(--ease)}
 html.tv .feed{max-height:none}
 html.tv .top,html.tv main{width:100%;max-width:none;padding-inline:2vw}
-html.tv .feed .item:nth-child(n+9){display:none}
 html.tv #attn .feed .item:nth-child(n+4){display:none}
 html.tv #app{min-height:100vh;display:flex;flex-direction:column}
 html.tv main{flex:1;min-height:0;padding-top:0;padding-bottom:1.4vw;display:flex;flex-direction:column}
@@ -303,7 +306,7 @@ html.tv .toast{top:2vw;padding:1.2rem 3rem}
         <header><h2>Needs attention</h2></header>
         <div id="attn"></div>
       </article>
-      <article class="card c6">
+      <article class="card c6" id="feedCard">
         <header><h2>Latest scans</h2></header>
         <ul class="feed" id="feed"></ul>
       </article>
@@ -372,19 +375,19 @@ html.tv .toast{top:2vw;padding:1.2rem 3rem}
     P.forEach(function(x){if(x.s){sec[x.s]=sec[x.s]||{name:x.s,total:0,checked:0};sec[x.s].total++}
       if(x.t){checked++;if(x.s)sec[x.s].checked++;var bk=Math.floor(x.t/BUCKET)*BUCKET;b[bk]=(b[bk]||0)+1;if(!first||x.t<first)first=x.t;if(x.t>last)last=x.t;if(x.t>=now-300000)pace++}});
     var tl=Object.keys(b).map(Number).sort(function(a,c){return a-c}).map(function(t){return{t:t,n:b[t]}});
-    var arr=P.filter(function(x){return x.t}).sort(function(a,c){return c.t-a.t}),feed=arr.slice(0,12).map(function(x){return{t:x.t,kind:'valid',manual:false,who:x.n,section:x.s||'No section'}});
+    var arr=P.filter(function(x){return x.t}).sort(function(a,c){return c.t-a.t}),feed=arr.slice(0,20).map(function(x){return{t:x.t,kind:'valid',manual:false,who:x.n,section:x.s||'No section'}});
     if(d.dup){feed.splice(2,0,{t:now-90000,kind:'duplicate',manual:false,who:'Carlo',section:'9C'})}
     var prob=[{t:now-90000,kind:'duplicate',who:'Carlo',section:'9C'},{t:now-26*60000,kind:'invalid',who:'Unknown ticket',section:''},{t:now-41*60000,kind:'duplicate',who:'Bea',section:'No section'}];
     return{label:d.label,total:P.length,checked:checked,remaining:P.length-checked,pct:checked/P.length,firstScan:first,lastScan:last,pace5:pace,earlier:0,
       timeline:tl,sections:Object.keys(sec).map(function(q){return sec[q]}),
-      scans:{valid:checked,duplicate:d.dup,invalid:d.inv,manual:d.man,unchecked:d.unc},feed:feed.slice(0,12),problems:prob}}
+      scans:{valid:checked,duplicate:d.dup,invalid:d.inv,manual:d.man,unchecked:d.unc},feed:feed.slice(0,20),problems:prob}}
   function demoMissing(){if(!demo)demoInit();var out={status:'ok',systems:{}},names=['Maria','Juan','Ana','Leo','Bea','Carlo','Mika','Paolo'],lasts=['Santos','Reyes','Cruz','Garcia','Lim','Tan'];
     ['prom','live'].forEach(function(k){var by={},c=0;demo[k].people.forEach(function(x,i){if(x.t)return;c++;var sec=x.s||'No section';(by[sec]=by[sec]||[]).push({n:x.n+' '+x.l,w:k==='live'?names[(i*7)%8]+' '+lasts[(i*3)%6]:''})});
       var keys=Object.keys(by).sort(function(a,b){return(a==='No section')-(b==='No section')||a.localeCompare(b)});
       out.systems[k]={label:demo[k].label,count:c,groups:keys.map(function(q){return{section:q,names:by[q].sort(function(a,b){return a.n.localeCompare(b.n)})}})}});return out}
   function demoData(){if(!demo)demoInit();demo.now+=45000;var now=demo.now,r=Math.random;     // each refresh moves the demo clock forward, so the window grows past 6:00 PM
     ['prom','live'].forEach(function(k){var left=demo[k].people.filter(function(x){return!x.t}),n=Math.min(left.length,k==='prom'?3+Math.floor(r()*5):2+Math.floor(r()*3));for(var i=0;i<n;i++)left[i].t=now-Math.floor(r()*40000)});
-    return{status:'ok',now:now,dayStart:demo.ds,tz:'Asia/Manila',systems:{prom:build('prom',now),live:build('live',now)}}}
+    return{status:'ok',now:now,dayStart:demo.ds,slotMs:BUCKET,tz:'Asia/Manila',systems:{prom:build('prom',now),live:build('live',now)}}}
 
   /* ---------- loading ---------- */
   function showGate(msg){$('#app').hidden=true;$('#gate').hidden=false;$('#err').textContent=msg||''}
@@ -419,28 +422,31 @@ html.tv .toast{top:2vw;padding:1.2rem 3rem}
   }
 
   /* ---------- arrivals chart ---------- */
+  function graphModel(d){
+    var SL=d.slotMs||15*60000,ds=d.dayStart!=null?d.dayStart:dayStartOf(d.now),start=ds+hm(GRAPH_START),end=ds+hm(GRAPH_END),any=false;
+    ['prom','live'].forEach(function(k){d.systems[k].timeline.forEach(function(b){any=true;if(b.t<start)start=b.t;if(b.t>end)end=b.t})});
+    start=Math.floor(start/SL)*SL;end=Math.floor(end/SL)*SL;var n=Math.round((end-start)/SL)+1;
+    var series=['prom','live'].map(function(k){var s=d.systems[k],m={};s.timeline.forEach(function(b){m[b.t]=b.n});var acc=0,pts=[];
+      for(var i=0;i<n;i++){var t=start+i*SL,c=m[t]||0;acc+=c;pts.push({t:t,c:c,acc:acc,pct:s.total?acc/s.total:0})}return{k:k,label:s.label,total:s.total,pts:pts}});
+    return{SL:SL,start:start,end:end,n:n,any:any,series:series}}
+  if(qs.has('test'))window.__graphModel=function(){return graphModel(DATA)};
   function niceTicks(max){var steps=[1,2,5,10,20,25,50,100,200,500],st=1;for(var i=0;i<steps.length;i++){if(max/steps[i]<=5){st=steps[i];break}}
     var top=Math.max(st,Math.ceil(max/st)*st),t=[];for(var v=0;v<=top;v+=st)t.push(v);return{top:top,ticks:t}}
   function drawArrivals(host,mode,quiet){
     var d=DATA;host=host||$('#arrivals');mode=mode||ARR;if(!d)return;
-    var ds=d.dayStart!=null?d.dayStart:dayStartOf(d.now),start=ds+hm(GRAPH_START),end=ds+hm(GRAPH_END);   // the last slot START shown is `end`
-    var S=['prom','live'].map(function(k){return{k:k,s:d.systems[k]}}),any=false;
-    S.forEach(function(x){x.s.timeline.forEach(function(b){any=true;if(b.t<start)start=b.t;if(b.t>end)end=b.t})});    // grows if someone checks in outside the window
-    start=Math.floor(start/BUCKET)*BUCKET;end=Math.floor(end/BUCKET)*BUCKET;
-    var n=Math.round((end-start)/BUCKET)+1;
+    var M=graphModel(d),SLn=M.SL,start=M.start,n=M.n,any=M.any,series=M.series,mins=SLn/60000;
     var W=Math.max(300,Math.round(host.clientWidth||860)),H=document.documentElement.classList.contains('tv')?Math.min(Math.round(W*.4),Math.round(window.innerHeight*.42)):(W<520?270:310),P={l:W<520?34:40,r:16,t:30,b:30},pw=W-P.l-P.r,ph=H-P.t-P.b,pad=16,step=n>1?(pw-2*pad)/(n-1):0;
     var X=function(i){return P.l+pad+i*step};
-    var series=S.map(function(o){var m={};o.s.timeline.forEach(function(b){m[b.t]=b.n});var acc=0,pts=[];for(var i=0;i<n;i++){var t=start+i*BUCKET,c=m[t]||0;acc+=c;pts.push({t:t,c:c,acc:acc,pct:o.s.total?acc/o.s.total:0})}return{k:o.k,label:o.s.label,total:o.s.total,pts:pts}});
     var top=1,ticks,val;
     if(mode==='cum'){ticks=[0,.25,.5,.75,1].map(function(v){return{v:v,l:Math.round(v*100)+'%'}});val=function(p){return Math.min(1,p.pct)}}
     else{var mx=Math.max.apply(0,[any?1:4].concat(series.map(function(s){return Math.max.apply(0,s.pts.map(function(p){return p.c}))}))),nt=niceTicks(mx);top=nt.top;ticks=nt.ticks.map(function(v){return{v:v/top,l:String(v)}});val=function(p){return p.c/top}}
     var Y=function(v){return P.t+ph*(1-v)};
-    var h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(mode==='cum'?'Running total of check-ins':'Check-ins in each 5 minutes')+'">';
-    h+='<text x="'+P.l+'" y="12" style="fill:#a9c0b5">'+(mode==='cum'?'Share of expected guests checked in':'Check-ins in each 5 minutes')+'</text>';
+    var h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+(mode==='cum'?'Running total of check-ins':'Check-ins in each '+mins+' minutes')+'">';
+    h+='<text x="'+P.l+'" y="12" style="fill:#a9c0b5">'+(mode==='cum'?'Share of expected guests checked in':'Check-ins in each '+mins+' minutes')+'</text>';
     ticks.forEach(function(t){h+='<line class="grid" x1="'+P.l+'" x2="'+(W-P.r)+'" y1="'+Y(t.v)+'" y2="'+Y(t.v)+'"/><text x="'+(P.l-8)+'" y="'+(Y(t.v)+4)+'" text-anchor="end">'+t.l+'</text>'});
     var every=1,cand=[1,2,3,6,12];for(var q=0;q<cand.length;q++){every=cand[q];if(step*every>=50)break}
-    for(var i=0;i<n;i++){h+='<line class="grid" x1="'+X(i)+'" x2="'+X(i)+'" y1="'+(H-P.b)+'" y2="'+(H-P.b+(i%every?3:6))+'"/>';if(i%every===0)h+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+fmt(start+i*BUCKET)+'</text>'}
-    var ni=(d.now+SKEW-start)/BUCKET;if(DEMO)ni=(d.now-start)/BUCKET;
+    for(var i=0;i<n;i++){h+='<line class="grid" x1="'+X(i)+'" x2="'+X(i)+'" y1="'+(H-P.b)+'" y2="'+(H-P.b+(i%every?3:6))+'"/>';if(i%every===0)h+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+fmt(start+i*SLn)+'</text>'}
+    var ni=(d.now+SKEW-start)/SLn;if(DEMO)ni=(d.now-start)/SLn;
     if(ni>=0&&ni<=n-1)h+='<line class="now" x1="'+X(ni)+'" x2="'+X(ni)+'" y1="'+P.t+'" y2="'+(H-P.b)+'"/>';
     var drawn=quiet||host.dataset.drawn==='1',peaks=[];
     series.forEach(function(s){
@@ -460,14 +466,14 @@ html.tv .toast{top:2vw;padding:1.2rem 3rem}
     function move(e){var r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W,i=step?Math.max(0,Math.min(n-1,Math.round((x-P.l-pad)/step))):0;
       var gx=X(i);guide.setAttribute('x1',gx);guide.setAttribute('x2',gx);guide.setAttribute('stroke-opacity','.35');
       var tt=series[0].pts[i].t;
-      tip.innerHTML='<b>'+fmt(tt)+' – '+fmt(tt+BUCKET)+'</b>'+series.map(function(s){var p=s.pts[i];return'<span><i style="background:'+COL[s.k]+'"></i>'+s.label+': '+(mode==='cum'?p.acc+' in ('+Math.round(p.pct*100)+'%)':p.c+' check-in'+(p.c===1?'':'s')+' ('+p.acc+' so far)')+'</span>'}).join('');
+      tip.innerHTML='<b>'+fmt(tt)+' – '+fmt(tt+SLn)+'</b>'+series.map(function(s){var p=s.pts[i];return'<span><i style="background:'+COL[s.k]+'"></i>'+s.label+': '+(mode==='cum'?p.acc+' in ('+Math.round(p.pct*100)+'%)':p.c+' check-in'+(p.c===1?'':'s')+' ('+p.acc+' so far)')+'</span>'}).join('');
       var hr=host.getBoundingClientRect(),left=Math.min(hr.width-tip.offsetWidth-4,Math.max(4,e.clientX-hr.left+14));
       tip.style.left=left+'px';tip.style.top=Math.max(0,e.clientY-hr.top-70)+'px';tip.classList.add('on')}
     $('#hit',host).addEventListener('pointermove',move);$('#hit',host).addEventListener('pointerdown',move);
     $('#hit',host).addEventListener('pointerleave',function(){tip.classList.remove('on');guide.setAttribute('stroke-opacity','0')});
-    var parts=series.map(function(s){var pk=s.pts.reduce(function(a,p){return p.c>a.c?p:a},{c:0});return pk.c?s.label+' '+fmt(pk.t)+' to '+fmt(pk.t+BUCKET)+' ('+pk.c+' check-in'+(pk.c===1?'':'s')+')':''}).filter(Boolean);
+    var parts=series.map(function(s){var pk=s.pts.reduce(function(a,p){return p.c>a.c?p:a},{c:0});return pk.c?s.label+' '+fmt(pk.t)+' to '+fmt(pk.t+SLn)+' ('+pk.c+' check-in'+(pk.c===1?'':'s')+')':''}).filter(Boolean);
     var earlier=(d.systems.prom.earlier||0)+(d.systems.live.earlier||0);
-    $('#arrHint').textContent=(parts.length?'Busiest 5 minutes: '+parts.join(' · ')+'. ':'')+(earlier?earlier+' earlier check-in'+(earlier===1?'':'s')+' from other days '+(earlier===1?'is':'are')+' not shown.':'');
+    $('#arrHint').textContent=(parts.length?'Busiest '+mins+' minutes: '+parts.join(' · ')+'. ':'')+(d.slotMs?'':'Your dashboard script is out of date and counts in 15-minute blocks. Replace DashboardCode.gs and deploy a new version for 5-minute slots. ')+(earlier?earlier+' earlier check-in'+(earlier===1?'':'s')+' from other days '+(earlier===1?'is':'are')+' not shown.':'');
   }
   $('#arrMode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ARR=b.dataset.m;$$('#arrMode button').forEach(function(x){x.classList.toggle('on',x===b)});$('#arrivals').dataset.drawn='';drawArrivals()});
 
@@ -506,13 +512,18 @@ html.tv .toast{top:2vw;padding:1.2rem 3rem}
   function itemHtml(k,x,isNew){return'<li class="item'+(isNew?' new':'')+'"><time>'+fmt(x.t)+'</time><span class="tag'+(k==='live'?' live':'')+'">'+(k==='prom'?'PROM':'LIVE')+'</span><span class="who">'+esc(x.who)+(x.section?' '+secPill(x.section):'')+'</span><span class="k '+x.kind+'">'+(KIND[x.kind]||x.kind)+(x.manual?' · manual':'')+'</span></li>'}
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   var seen={};
-  function renderFeed(){var d=DATA,all=[];['prom','live'].forEach(function(k){d.systems[k].feed.forEach(function(x){all.push({k:k,x:x})})});all.sort(function(a,b){return b.x.t-a.x.t});all=all.slice(0,12);
+  function renderFeed(){var d=DATA,all=[];['prom','live'].forEach(function(k){d.systems[k].feed.forEach(function(x){all.push({k:k,x:x})})});all.sort(function(a,b){return b.x.t-a.x.t});all=all.slice(0,24);
     var ul=$('#feed');if(!all.length){ul.innerHTML='<li class="none">No scans yet.</li>';return}
-    ul.innerHTML=all.map(function(o){var id=o.k+o.x.t+o.x.kind+o.x.who,nw=!FIRST&&!seen[id];seen[id]=1;return itemHtml(o.k,o.x,nw)}).join('')}
+    ul.innerHTML=all.map(function(o){var id=o.k+o.x.t+o.x.kind+o.x.who,nw=!FIRST&&!seen[id];seen[id]=1;return itemHtml(o.k,o.x,nw)}).join('');fitFeed()}
+  // show as many latest scans as fit in the card, with no scrollbar
+  function fitFeed(){var ul=$('#feed');if(!ul)return;var items=$$('.item',ul);items.forEach(function(i){i.style.display=''});
+    if(window.innerWidth<=900){items.forEach(function(it,i){if(i>=12)it.style.display='none'});return}
+    for(var i=items.length-1;i>=0&&ul.scrollHeight>ul.clientHeight+1;i--)items[i].style.display='none'}
+  window.addEventListener('resize',function(){fitFeed()});window.addEventListener('load',fitFeed);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitFeed);
   /* ---------- main update ---------- */
   var lastGood=0;
   function onData(d){
-    DATA=d;SKEW=Date.now()-d.now;lastGood=Date.now();buildSecColors(d);showApp();
+    DATA=d;SKEW=Date.now()-d.now;lastGood=Date.now();buildSecColors(d);showApp();BUCKET=d.slotMs||15*60000;$('#arrMode [data-m=int]').textContent='Check-ins per '+(BUCKET/60000)+' min';
     var m=modeOf(d);setState(m==='live'?'live':m==='after'?'after':'before',m==='live'?'Live':m==='after'?'Event finished':'Before the event');
     renderSys('prom',d.systems.prom,d.now,m);renderSys('live',d.systems.live,d.now,m);
     drawArrivals();renderSections();renderAttn();renderFeed();FIRST=false;celebrationCheck(d);renderMissingNote();if(namesPin||DEMO&&namesPin)fetchMissing()}
@@ -576,12 +587,15 @@ html.tv .toast{top:2vw;padding:1.2rem 3rem}
   /* ---------- PDF summary (uses the browser's Save as PDF) ---------- */
   function longDate(ms){return new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',weekday:'long',year:'numeric',month:'long',day:'numeric'}).format(new Date(ms))}
   function peakOf(s){return s.timeline.reduce(function(a,p){return !a||p.n>a.n?p:a},null)}
+  function slotTable(){var M=graphModel(DATA),mins=M.SL/60000,P=M.series[0].pts,L=M.series[1].pts,mp=Math.max.apply(0,P.map(function(p){return p.c})),ml=Math.max.apply(0,L.map(function(p){return p.c})),h='<h2>Check-ins by time</h2><p class="r-note">Every '+mins+'-minute slot. The busiest slot for each system is in bold.</p><table><thead><tr><th>Time slot</th><th>Prom entrance</th><th>Live viewing</th><th>Both</th></tr></thead><tbody>';
+    for(var i=0;i<M.n;i++){var p=P[i].c,l=L[i].c;h+='<tr><td>'+fmt(P[i].t)+' to '+fmt(P[i].t+M.SL)+'</td><td'+(p&&p===mp?' style="font-weight:600"':'')+'>'+p+'</td><td'+(l&&l===ml?' style="font-weight:600"':'')+'>'+l+'</td><td>'+(p+l)+'</td></tr>'}
+    return h+'</tbody></table>'}
   function buildReport(withNames){
     var d=DATA,h='<header class="r-head"><h1>Event summary</h1><p>Icon of Opulence · Grade 9 Batch 2027</p><p class="r-gen">Generated '+longDate(Date.now())+', '+fmt(Date.now())+' (Philippine time)</p></header>';
-    h+='<h2>Arrivals through the night</h2><div class="chart" id="repChart"></div><p class="r-legend"><i style="background:#b08a3a"></i>Prom entrance<i style="background:#d1568a"></i>Live viewing (dashed). Number of check-ins in each 5-minute slot, with the busiest slot circled.</p>';
+    h+='<h2>Arrivals through the night</h2><div class="chart" id="repChart"></div><p class="r-legend"><i style="background:#b08a3a"></i>Prom entrance<i style="background:#d1568a"></i>Live viewing (dashed). Number of check-ins in each time slot, with the busiest slot circled.</p>'+slotTable()+'';
     ['prom','live'].forEach(function(k){var s=d.systems[k],pk=peakOf(s),pct=s.total?Math.round(s.checked/s.total*100):0;
       h+='<section class="r-sys"><h2>'+s.label+'</h2><div class="r-kpis"><div><b>'+s.checked+'</b><span>checked in, of '+s.total+' ('+pct+'%)</span></div><div><b>'+s.remaining+'</b><span>did not check in</span></div><div><b>'+(s.firstScan?fmt(s.firstScan):'–')+'</b><span>first scan</span></div><div><b>'+(s.lastScan?fmt(s.lastScan):'–')+'</b><span>last scan</span></div></div>';
-      h+='<p class="r-note">'+(pk&&pk.n?'Busiest 5 minutes: '+fmt(pk.t)+' to '+fmt(pk.t+BUCKET)+' ('+pk.n+' check-in'+(pk.n===1?'':'s')+').':'No arrivals recorded.')+'</p>';
+      h+='<p class="r-note">'+(pk&&pk.n?'Busiest '+(graphModel(d).SL/60000)+' minutes: '+fmt(pk.t)+' to '+fmt(pk.t+BUCKET)+' ('+pk.n+' check-in'+(pk.n===1?'':'s')+').':'No arrivals recorded.')+'</p>';
       if(s.sections.length){var rows=s.sections.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).map(function(x){return'<tr><td>'+esc(x.name)+'</td><td>'+x.checked+'</td><td>'+x.total+'</td><td>'+(x.total-x.checked)+'</td><td>'+(x.total?Math.round(x.checked/x.total*100):0)+'%</td></tr>'}).join('');
         h+='<table><thead><tr><th>Section</th><th>Checked in</th><th>Total</th><th>Not checked in</th><th>Turnout</th></tr></thead><tbody>'+rows+'</tbody></table>'}
       var c=s.scans;h+='<p class="r-prob">Scan results: '+c.valid+' valid, '+c.duplicate+' duplicate scans, '+c.invalid+' invalid QR codes, '+c.manual+' manual check-ins, '+c.unchecked+' unchecked.</p>';
@@ -598,7 +612,7 @@ html.tv .toast{top:2vw;padding:1.2rem 3rem}
   /* ---------- TV mode ---------- */
   var scenes=$$('.scene'),sceneIdx=0,tvTimer=null,dots=$('#dots');
   dots.innerHTML=scenes.map(function(){return'<i></i>'}).join('');
-  function showScene(i){sceneIdx=i;scenes.forEach(function(s,j){s.classList.toggle('on',TV?j===i:j===0||true)});$$('i',dots).forEach(function(x,j){x.classList.toggle('on',j===i)});if(TV)setTimeout(drawArrivals,0)}
+  function showScene(i){sceneIdx=i;setTimeout(fitFeed,60);scenes.forEach(function(s,j){s.classList.toggle('on',TV?j===i:j===0||true)});$$('i',dots).forEach(function(x,j){x.classList.toggle('on',j===i)});if(TV)setTimeout(drawArrivals,0)}
   function setTV(on){TV=on;document.documentElement.classList.toggle('tv',on);$('#tvBtn').textContent=on?'Exit TV mode':'TV mode';clearInterval(tvTimer);
     if(on){showScene(0);tvTimer=setInterval(function(){showScene((sceneIdx+1)%scenes.length)},SCENE_MS);try{if(document.documentElement.requestFullscreen&&!qs.has('tv'))document.documentElement.requestFullscreen()}catch(e){}}
     else{scenes.forEach(function(s){s.classList.add('on')});try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}}
