@@ -473,7 +473,7 @@ html.tv .toast{top:2vw;padding:1.2rem 3rem}
     $('#hit',host).addEventListener('pointerleave',function(){tip.classList.remove('on');guide.setAttribute('stroke-opacity','0')});
     var parts=series.map(function(s){var pk=s.pts.reduce(function(a,p){return p.c>a.c?p:a},{c:0});return pk.c?s.label+' '+fmt(pk.t)+' to '+fmt(pk.t+SLn)+' ('+pk.c+' check-in'+(pk.c===1?'':'s')+')':''}).filter(Boolean);
     var earlier=(d.systems.prom.earlier||0)+(d.systems.live.earlier||0);
-    $('#arrHint').textContent=(parts.length?'Busiest '+mins+' minutes: '+parts.join(' · ')+'. ':'')+(d.slotMs?'':'Your dashboard script is out of date and counts in 15-minute blocks. Replace DashboardCode.gs and deploy a new version for 5-minute slots. ')+(earlier?earlier+' earlier check-in'+(earlier===1?'':'s')+' from other days '+(earlier===1?'is':'are')+' not shown.':'');
+    $('#arrHint').textContent=(parts.length?'Busiest '+mins+' minutes: '+parts.join(' · ')+'. ':'')+(d.slotMs===300000?'':'Your dashboard script is counting in '+mins+'-minute blocks, not 5-minute slots. Replace DashboardCode.gs with the latest version and deploy a new version. ')+(earlier?earlier+' earlier check-in'+(earlier===1?'':'s')+' from other days '+(earlier===1?'is':'are')+' not shown.':'');
   }
   $('#arrMode').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ARR=b.dataset.m;$$('#arrMode button').forEach(function(x){x.classList.toggle('on',x===b)});$('#arrivals').dataset.drawn='';drawArrivals()});
 
